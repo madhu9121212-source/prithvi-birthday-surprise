@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8f1">
+  <meta name="description" content="A little birthday surprise for Prithvi Singh.">
+  <title>Happy Birthday, Prithvi!</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #3c2b43;
+      --muted: #76677c;
+      --pink: #f27b9b;
+      --peach: #ffb28d;
+      --cream: #fff8f1;
+      --card: rgba(255, 255, 255, .86);
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow-x: hidden;
+      padding: 28px 18px;
+      color: var(--ink);
+      background: radial-gradient(ellipse at 12% 12%, #ffe1e8 0, transparent 32%),
+                  radial-gradient(ellipse at 88% 82%, #ffe4c9 0, transparent 34%), var(--cream);
+      font-family: ui-rounded, "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    .scene { position: relative; width: min(100%, 620px); }
+    .confetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+    .confetti span {
+      position: absolute; top: -20px; width: 9px; height: 14px; border-radius: 3px;
+      animation: fall 2.8s ease-in forwards;
+    }
+    @keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity: .15; } }
+    .card {
+      position: relative;
+      padding: clamp(30px, 7vw, 58px);
+      overflow: hidden;
+      text-align: center;
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: 30px;
+      box-shadow: 0 24px 80px rgba(100, 57, 78, .13);
+      backdrop-filter: blur(12px);
+    }
+    .card::before, .card::after {
+      position: absolute; z-index: -1; width: 160px; height: 160px; content: "";
+      border-radius: 50%; filter: blur(2px); opacity: .52;
+    }
+    .card::before { top: -100px; left: -60px; background: #ffd1dc; }
+    .card::after { right: -80px; bottom: -100px; background: #ffe0bd; }
+    .eyebrow {
+      margin: 0 0 14px; color: #b65d7a; font-size: .76rem; font-weight: 800;
+      letter-spacing: .16em; text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(2.4rem, 9vw, 4.3rem); line-height: 1.02; letter-spacing: -.055em; }
+    h1 span { color: #e76b8c; }
+    .cake { margin: 20px 0 4px; font-size: 4.1rem; filter: drop-shadow(0 8px 8px #e6a8a866); }
+    .intro, .message { max-width: 430px; margin: 18px auto 0; color: var(--muted); line-height: 1.7; }
+    .message { min-height: 104px; display: grid; place-items: center; color: var(--ink); font-size: clamp(1.15rem, 4vw, 1.45rem); font-weight: 650; animation: appear .45s ease both; }
+    @keyframes appear { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .progress-wrap { margin: 24px auto 0; max-width: 310px; }
+    .progress-label { display: flex; justify-content: space-between; margin-bottom: 8px; color: var(--muted); font-size: .78rem; }
+    .track { height: 8px; overflow: hidden; border-radius: 20px; background: #f4e5e9; }
+    .bar { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--pink), var(--peach)); transition: width .45s ease; }
+    button {
+      margin-top: 25px; padding: 15px 25px; color: white; font: inherit; font-weight: 750;
+      border: 0; border-radius: 999px; background: linear-gradient(110deg, #ed7294, #ef9a78);
+      box-shadow: 0 9px 22px #df79904a; cursor: pointer; transition: transform .18s ease, box-shadow .18s ease;
+    }
+    button:hover { transform: translateY(-2px); box-shadow: 0 12px 26px #df799066; }
+    button:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+    .signature { margin: 23px 0 0; color: #a38da2; font-size: .83rem; }
+    .hidden { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+  <main class="scene">
+    <section class="card" aria-labelledby="title">
+      <p class="eyebrow">A little something just for you</p>
+      <h1 id="title">Happy Birthday,<br><span>Prithvi!</span></h1>
+      <div class="cake" aria-hidden="true">🎂</div>
+      <p class="intro" id="intro">To Prithvi Singh — aka Dangerousss, aka Rabbit. Your birthday deserves more than one wish, so tap below and let the surprises pop up one by one.</p>
+      <div class="progress-wrap" aria-label="Surprise progress">
+        <div class="progress-label"><span id="step-label">Surprise 0 of 4</span><span id="step-hint">Ready?</span></div>
+        <div class="track" role="progressbar" aria-label="Birthday surprises revealed" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><div class="bar" id="bar"></div></div>
+      </div>
+      <p class="message hidden" id="message" aria-live="polite"></p>
+      <button id="next" type="button">Open your first surprise ✨</button>
+      <p class="signature">Made with a whole lot of birthday love 💛</p>
+    </section>
+  </main>
+  <script>
+    const surprises = [
+      "First of all: the world got a lot more fun the day you arrived, Dangerousss. 🎉",
+      "You make ordinary days brighter just by being your wonderfully unpredictable self. 🐰",
+      "May this year bring you big laughs, lovely little moments, and every good thing you deserve. 🌟",
+      "And the biggest surprise? You are loved more than you know. Happy birthday, Prithvi Singh! 💖"
+    ];
+    const button = document.querySelector("#next");
+    const message = document.querySelector("#message");
+    const intro = document.querySelector("#intro");
+    const bar = document.querySelector("#bar");
+    const label = document.querySelector("#step-label");
+    const hint = document.querySelector("#step-hint");
+    const progress = document.querySelector('[role="progressbar"]');
+    let current = 0;
+
+    button.addEventListener("click", () => {
+      if (current === 0) {
+        intro.classList.add("hidden");
+        message.classList.remove("hidden");
+      }
+      if (current < surprises.length) {
+        message.textContent = surprises[current];
+        current += 1;
+        label.textContent = `Surprise ${current} of ${surprises.length}`;
+        hint.textContent = current === surprises.length ? "All yours 💛" : "Keep going!";
+        bar.style.width = `${(current / surprises.length) * 100}%`;
+        progress.setAttribute("aria-valuenow", String(current));
+        if (current === surprises.length) {
+          button.textContent = "Celebrate again 🎊";
+        } else {
+          button.textContent = current === surprises.length - 1 ? "One last surprise…" : "Next surprise ✨";
+        }
+      } else {
+        celebrate();
+      }
+    });
+
+    function celebrate() {
+      const container = document.querySelector("#confetti");
+      const colors = ["#f27b9b", "#ffbd75", "#9b8bea", "#70c9ad", "#f5d76e"];
+      for (let i = 0; i < 70; i += 1) {
+        const piece = document.createElement("span");
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.background = colors[i % colors.length];
+        piece.style.animationDelay = `${Math.random() * 0.8}s`;
+        piece.style.transform = `rotate(${Math.random() * 180}deg)`;
+        container.append(piece);
+        piece.addEventListener("animationend", () => piece.remove(), { once: true });
+      }
+    }
+  </script>
+</body>
+</html>
